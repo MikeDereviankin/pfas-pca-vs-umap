@@ -1,21 +1,16 @@
+![pfas-pca-vs-umap](figures/banner.png)
+
 # PFAS fingerprinting: imputation, normalization and PCA versus UMAP
 
 Mike Dereviankin, McMaster University, 2026.
 
+[![PCA morphing into UMAP for the same 328 fingerprints](figures/pca-to-umap.gif)](docs/pfas-pca-vs-umap-tour.mp4)
+
+*The same 328 fingerprints as PCA (separate islands) and UMAP (the plume as one pathway). Click for the 37-second video tour.*
+
 A reproducible R workflow for PFAS fingerprinting: how 328 groundwater samples from an AFFF-impacted site, each with 43 PFAS, go from a lab table to a map of fingerprints. The sample dataset in `data/` runs end to end, and the scripts work on any table with the same layout. It covers three steps only: imputing non-detects, choosing a normalization, and comparing PCA with UMAP. Clustering, fate and transport, and classification are not included.
 
-```
-Lab table (328 x 43, non-detects = 0)
-   │
-   ▼  Step 1  Imputation          R/01_impute.R
-Complete concentrations
-   │
-   ▼  Step 2  Normalization        R/02_normalize.R
-Transformed profiles (centred log-ratio)
-   │
-   ▼  Step 3  PCA versus UMAP       R/03_dimred.R
-Two maps of the same fingerprints, scored and compared
-```
+![Workflow: lab table, imputation, normalization, PCA versus UMAP](figures/workflow.png)
 
 ## Run it
 
@@ -42,6 +37,8 @@ Outputs go to `results/` (tables) and `figures/` (light and dark versions of eac
 
 **Check.** Imputed values make up a median 0.001% of each sample's total (maximum 0.9%), so they fill the gaps without changing any fingerprint. Replace the assumed MDLs with laboratory values where available.
 
+![Representative fingerprint for six sampling areas](figures/Fig02_example_fingerprints.png)
+
 **Outputs.** `results/01_nondetect_summary.csv` (non-detect fraction, MDL and median imputed value per analyte); `figures/Fig02_example_fingerprints.png` (one representative fingerprint per area).
 
 ## Step 2. Normalization
@@ -64,6 +61,8 @@ W = 1 is perfectly normal. Data from several sources are multimodal by nature, s
 
 **Result.** CLR ranks first and is used for PCA. It is also the standard transform for compositional data: it removes the constant-sum constraint of percentages, and it needed the imputation in Step 1, since the log of zero is undefined.
 
+![Shapiro-Wilk W for each analyte under seven transforms](figures/Fig03_normalization_shapiro.png)
+
 **Outputs.** `results/02_shapiro_summary.csv`, `results/02_shapiro_by_analyte.csv`, `figures/Fig03_normalization_shapiro.png`.
 
 ## Step 3. PCA versus UMAP
@@ -74,6 +73,8 @@ W = 1 is perfectly normal. Data from several sources are multimodal by nature, s
 
 **What each map shows (`figures/Fig04_pca_vs_umap.png`).** PCA separates the sampling areas into islands, and the downgradient canal samples overlap Burn Storage. UMAP lays the samples out as a continuous pathway from the Burn Building, through Burn Storage, to the canal, with the canal samples strung between the upstream canal water and the site: the flow path and the mixing are visible on one map.
 
+![PCA versus UMAP of the site](figures/Fig04_pca_vs_umap.png)
+
 **How each map is scored (`results/03_embedding_comparison.csv`).**
 
 - Local structure: trustworthiness and continuity at 15 neighbours. Are a sample's neighbours on the map its true neighbours in the 43-analyte data, and the reverse?
@@ -83,6 +84,8 @@ W = 1 is perfectly normal. Data from several sources are multimodal by nature, s
 PCA scores higher on global structure, as expected for a linear method. UMAP keeps local neighbourhoods (trustworthiness 0.95) while bending the layout to follow the gradient between sources. The two maps answer different questions: PCA says which groups differ most; UMAP says how samples connect.
 
 **UMAP sensitivity (`figures/Fig05_umap_grid.png`).** UMAP depends on its settings, so the same input was embedded 90 times: 6 neighbour counts by 5 minimum distances by 3 distance metrics. Each run is scored as the mean of its local and global scores. Scores range from 0.65 to 0.91, and the outlined cell is the setting of the site UMAP. Report the settings with any UMAP, and check that conclusions hold across them.
+
+![UMAP sensitivity grid](figures/Fig05_umap_grid.png)
 
 **Other outputs.** `results/03_pca_variance.csv`, `results/03_pca_loadings.csv`, `results/03_coordinates.csv` (PCA and UMAP coordinates for every sample), `results/03_umap_sensitivity_grid.csv`, `figures/Fig06_pca_scree_loadings.png`.
 
@@ -99,7 +102,8 @@ pfas-pca-vs-umap/
 │   ├── 02_normalize.R      Step 2
 │   └── 03_dimred.R         Step 3
 ├── data/                   sample dataset, fixed UMAP, assumed detection limits (see data/README.md)
-├── figures/                Fig02 to Fig06, light and dark
+├── figures/                Fig02 to Fig06 (light and dark), banner, workflow diagram, animation
+├── docs/                   video tour (MP4)
 └── results/                created on run: tables, key_numbers.json, sessionInfo.txt
 ```
 
